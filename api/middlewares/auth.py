@@ -88,8 +88,8 @@ async def auth_middleware(request: Request, call_next):
     if request.method == "OPTIONS":
         return await call_next(request)
 
-    # Bypass authentication for health checks, auth routes, employee verification, and printer bridge routes
-    if path.startswith("/health") or path.startswith("/api/auth") or "/verify" in path or "/internal/" in path or "/shop-ui-ids" in path or "/printer" in path:
+    # Bypass authentication for health checks, auth routes, admin portal routes (self-authenticated), employee verification, and printer bridge routes
+    if path.startswith("/health") or path.startswith("/api/auth") or path.startswith("/api/shops/admin") or "/verify" in path or "/internal/" in path or "/shop-ui-ids" in path or "/printer" in path:
         return await call_next(request)
 
     auth_header = request.headers.get("Authorization")
