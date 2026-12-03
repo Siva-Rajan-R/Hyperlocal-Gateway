@@ -4,6 +4,7 @@ import jwt
 import os
 import httpx
 import json
+import re
 import time
 import logging
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -162,6 +163,10 @@ async def auth_middleware(request: Request, call_next):
     service_name = payload.get("service_name")
     user_id = payload.get("sub")
     x_shop_id = request.headers.get("x-shop-id") or request.query_params.get("shop_id")
+    if not x_shop_id:
+        bulk_match = re.match(r"^/api/[^/]+/([^/]+)/(?:bulk-delete|bulk)/?$", path)
+        if bulk_match:
+            x_shop_id = bulk_match.group(1)
     required_permission = get_required_permission(request.method, path)
     role = payload.get("role")
 
@@ -197,6 +202,7 @@ async def auth_middleware(request: Request, call_next):
         if cached and now < cached[1]:
             role = cached[0]
         else:
+            role = None
             try:
                 client = get_http_client()
                 resp = await client.get(f"{SHOPEMP_SERVICE_URL}/employees/internal/role/{x_shop_id}/{user_id}")
